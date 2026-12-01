@@ -90,7 +90,7 @@ class Controller {
     return {
       input: this.client.state, deviceId: id ?? null, deviceReady: this.client.authenticated && !!id,
       permission: this.client.permissionRevoked ? 'revoked' : this.client.authenticated ? 'authorized' : 'unpaired',
-      devices: this.devices.list.map((device) => ({ ...device, serialNumber: this.devices.info.get(device.id)?.serialNumber, deviceStatus: this.devices.info.get(device.id)?.deviceStatus })),
+      devices: this.devices.list.map((device) => ({ ...device, label: this.devices.label(device.id), deviceStatus: this.devices.info.get(device.id)?.deviceStatus })),
       slots: this.slots().map((slot) => slot ? { id: slot.id, title: slot.title, state: slot.state } : null),
       settings: this.settings(), defaultLayerDecision: this.store.data.defaultLayerDecision ?? null,
       canAddLayer,
@@ -116,7 +116,7 @@ class Controller {
       const deviceId = this.deviceId(), profileIndex = this.devices.info.get(deviceId).deviceStatus.selectedProfileIndex;
       const offer = { nonce: crypto.randomUUID(), deviceId, profileIndex, serial: this.devices.info.get(deviceId).serialNumber, epoch: this.client.epoch, manual };
       if (!manual) await this.store.update((data) => { data.defaultLayerDecision = 'offered'; });
-      this.offer = offer; return { nonce: offer.nonce, deviceId, deviceLabel: offer.serial || `Device ${deviceId}`, profileNumber: profileIndex + 1, manual };
+      this.offer = offer; return { nonce: offer.nonce, deviceId, deviceLabel: this.devices.label(deviceId), profileNumber: profileIndex + 1, manual };
     })().finally(() => { this.claimingOffer = null; });
     return this.claimingOffer;
   }

@@ -43,6 +43,16 @@ test('all valid device types are retained while info notifications replace stale
   devices.update({ deviceId: 4, deviceInfo: { deviceType: 'codex_micro' } }); assert.equal(devices.info.get(4).deviceStatus, undefined);
   await devices.replace([]); assert.equal(devices.info.size, 0);
 });
+test('device labels use the device name, then its type, and number duplicates', () => {
+  const devices = new Devices({}, () => {});
+  devices.list = [{ id: 1, deviceType: 'codex_micro' }, { id: 2, deviceType: 'creator_micro_v2_pro' }, { id: 3, deviceType: 'unknown' }];
+  devices.info.set(1, { serialNumber: 'serial-1', deviceStatus: { name: 'Desk' } });
+  devices.info.set(2, { serialNumber: 'serial-2', deviceStatus: { name: '  ' } });
+  devices.info.set(3, { serialNumber: 'serial-3' });
+  assert.deepEqual([1, 2, 3, 4].map((id) => devices.label(id)), ['Desk', 'Creator Micro v2 Pro', 'Device 3', 'Device 4']);
+  devices.update({ deviceId: 2, deviceInfo: { serialNumber: 'serial-2', deviceStatus: { name: 'Desk' } } });
+  assert.deepEqual([1, 2].map((id) => devices.label(id)), ['Desk (1)', 'Desk (2)']);
+});
 test('new pushed device lists defeat older discovery replies', async () => {
   let resolve;
   const client = { getDevices: () => new Promise((done) => { resolve = done; }) };
