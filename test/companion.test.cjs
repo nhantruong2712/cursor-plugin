@@ -42,6 +42,28 @@ test('a sole device is selected when a saved device is no longer available', asy
   await store.update((data) => { data.selectedSerial = 'missing-device'; });
   assert.equal(controller.status().deviceId, 7);
 });
+test('status and layer offers show the device name while selection is saved by serial number', async (t) => {
+  const { store, controller } = await controllerFixture(t);
+  controller.devices.info.get(7).deviceStatus.name = 'Desk';
+  assert.equal(controller.status().devices[0].label, 'Desk');
+  assert.equal(JSON.stringify(controller.status()).includes('device-serial'), false);
+  assert.equal((await controller.claimLayerOffer(true)).deviceLabel, 'Desk');
+  await controller.chooseDevice(7); assert.equal(store.data.selectedSerial, 'device-serial');
+});
+test('a device name reported by Input reaches the status', async (t) => {
+  const mock = await inputServer((call) => {
+    if (call.method === 'authenticate') return { authenticated: true };
+    if (call.method === 'getDevices') return [{ id: 7, deviceType: 'codex_micro' }];
+    if (call.method === 'getDeviceInfo') return { portPath: '/dev/mock', devicePid: 'mock-pid', serialNumber: 'serial', connectionType: 1, deviceType: 'codex_micro', layoutType: 'universal', isUsbConnection: true, deviceStatus: { name: 'Desk' } };
+    return { applied: true };
+  }); t.after(() => mock.close());
+  const store = new Store(await temp(t)); await store.load();
+  await store.credentials().set({ applicationId: 'app', token: 'saved-token' });
+  const controller = new Controller(store, { client: new Client(store.credentials(), clientOptions(mock)) }); t.after(() => controller.stop());
+  await controller.start();
+  for (let i = 0; i < 100 && controller.status().devices[0]?.label !== 'Desk'; i++) await delay(20);
+  assert.equal(controller.status().devices[0]?.label, 'Desk');
+});
 test('macOS uses the Work Louder application support directory', () => {
   assert.equal(
     stateDirectory('darwin', {}, '/Users/tester'),

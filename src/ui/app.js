@@ -46,7 +46,7 @@ async function refresh() {
   $('device-row').hidden = state.devices.length < 2;
   const selected = $('device').value;
   $('device').replaceChildren(...state.devices.map((device) => {
-    const option = document.createElement('option'); option.value = device.id; option.textContent = device.serialNumber || `Device ${device.id}`;
+    const option = document.createElement('option'); option.value = device.id; option.textContent = device.label;
     option.selected = Number(selected || state.deviceId) === device.id; return option;
   }));
   canAddLayer = state.canAddLayer; $('add-layer').disabled = busy || !canAddLayer || !!offer;
