@@ -13,6 +13,6 @@
     "package": "python3 scripts/package.py"
   },
   "dependencies": {
-    "@worklouder/input-kit": "0.4.0"
+    "@worklouder/input-kit": "0.5.0"
   }
 }
