@@ -1,7 +1,7 @@
 {
   "name": "worklouder",
   "description": "Control Cursor's Agents Window with Work Louder devices: Agent Keys for your chats with status lighting, plus new chat, model picker, approval and voice controls. Requires Work Louder Input.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "Apache-2.0",
   "private": true,
   "engines": {

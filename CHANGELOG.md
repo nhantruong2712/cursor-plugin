@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- The device picker, layer prompt and status show the device's name instead of its serial number. If Input doesn't report a name, they show the model or device ID. Devices with the same label are numbered.
+- Updated Input Kit to 0.5.0, which adds device names and allows faster device updates over USB.
+
 ## 1.1.0
 
 - The bundled Cursor layer turns its backlight and underglow off instead of copying the lighting of the profile's last layer.
