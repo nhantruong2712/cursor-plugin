@@ -12,13 +12,52 @@ Everything the plugin needs is included. It runs on the JavaScript runtime that 
 
 ## Get started
 
-1. Install **Work Louder** from the Cursor Marketplace, then fully restart Cursor.
+1. Install the plugin from GitHub (see [Install from GitHub](#install-from-github)), then fully restart Cursor.
 2. If Cursor asks, enable the plugin's **worklouder** MCP server in Customize.
 3. The setup page opens in your browser the first time the plugin connects. Keep Input open and approve the connection request when Input shows it.
 4. When Input reports your device, the setup page offers to add the **Cursor layer**. Choose **Yes** to add it to your current profile.
 5. Select the Cursor layer on your device, then start or resume a chat in the Agents Window.
 
 You can reopen setup at any time by running **/worklouder-setup** in a Cursor chat. Run **/worklouder-status** to check the connection.
+
+## Install from GitHub
+
+Work Louder isn't in the Cursor Marketplace yet. Until it is, install it by cloning this repository into Cursor's local plugins folder. You need [Git](https://git-scm.com/downloads). On macOS, the first `git` command offers to install it for you.
+
+1. Quit Cursor completely.
+2. Clone the repository:
+
+   macOS:
+
+   ```sh
+   git clone https://github.com/worklouder/cursor-plugin.git ~/.cursor/plugins/local/worklouder
+   ```
+
+   Windows (PowerShell):
+
+   ```powershell
+   git clone https://github.com/worklouder/cursor-plugin.git "$env:USERPROFILE\.cursor\plugins\local\worklouder"
+   ```
+
+3. Start Cursor and open **Customize** to check that **Work Louder** is listed.
+
+On Enterprise plans, local plugins only load if an admin turns on **Allow local plugin imports** in the Cursor dashboard.
+
+### Updating
+
+Quit Cursor, pull the latest version, then start Cursor again:
+
+macOS:
+
+```sh
+git -C ~/.cursor/plugins/local/worklouder pull
+```
+
+Windows (PowerShell):
+
+```powershell
+git -C "$env:USERPROFILE\.cursor\plugins\local\worklouder" pull
+```
 
 ## Controls
 
@@ -69,7 +108,7 @@ The plugin reacts to its `cursor.` actions on any profile or layer, so you can c
 
 ## Uninstall
 
-Remove the plugin in Customize. The background helper exits on its own about 90 seconds later. If you no longer want the plugin's saved data, revoke its connection in Input and delete the data folder listed above.
+Quit Cursor and delete the plugin folder: `~/.cursor/plugins/local/worklouder` on macOS or `%USERPROFILE%\.cursor\plugins\local\worklouder` on Windows. The background helper exits on its own about 90 seconds later. If you no longer want the plugin's saved data, revoke its connection in Input and delete the data folder listed above.
 
 ## Feedback and issues
 
