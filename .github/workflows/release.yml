@@ -1,0 +1,88 @@
+name: Release
+
+# When a version bump lands on main, tag it vX.Y.Z and publish a GitHub release with that
+# version's CHANGELOG.md section, the plugin ZIP and the importable layer files.
+# Versions that already have a release are skipped. If an earlier run pushed the tag but failed
+# to publish, re-running publishes from that tag.
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # A manual run from another branch must not release unmerged work.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "v$version already has a release; nothing to do."
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tag the release
+        if: steps.version.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists at $(git rev-list -n 1 "$TAG"); publishing from it."
+            git checkout --quiet "$TAG"
+            exit 0
+          fi
+          npm run check
+          npm test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
+
+      - name: Build the release notes and packages
+        if: steps.version.outputs.released == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node scripts/changelog.cjs notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "The release notes for $VERSION are empty." >&2
+            exit 1
+          fi
+          npm run package
+
+      - name: Publish the release
+        if: steps.version.outputs.released == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag \
+            "dist/worklouder-$VERSION-plugin.zip" \
+            "dist/cursor-default-layer-$VERSION.json" \
+            "dist/cursor-default-layer-$VERSION-windows.json"

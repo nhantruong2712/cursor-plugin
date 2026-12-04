@@ -22,6 +22,13 @@ assert.deepEqual(pkg.dependencies, expectedDependencies, 'Unexpected dependencie
 assert.equal(pkg.devDependencies, undefined, 'Unexpected devDependencies');
 
 const lock = require('../package-lock.json');
+const plugin = require('../.cursor-plugin/plugin.json');
+assert.equal(plugin.version, pkg.version, 'plugin.json version does not match package.json');
+assert.equal(lock.version, pkg.version, 'Lockfile version does not match package.json');
+assert.equal(lock.packages?.['']?.version, pkg.version, 'Lockfile root package version does not match package.json');
+const { sectionBody } = require('./changelog.cjs');
+assert.ok(sectionBody(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), pkg.version), `CHANGELOG.md has no notes for ${pkg.version}`);
+
 assert.deepEqual(lock.packages?.['']?.dependencies, expectedDependencies, 'Lockfile root dependencies do not match package.json');
 const lockedInputKit = lock.packages?.['node_modules/@worklouder/input-kit'];
 assert.equal(lockedInputKit?.version, inputKitVersion, 'Lockfile InputKit version does not match package.json');
@@ -39,4 +46,4 @@ assert.equal(typeof inputKit.InputClient, 'function', 'InputKit CommonJS export 
 for (const method of ['requestAuthorization', 'authenticate', 'getDevices', 'getDeviceInfo', 'setActiveProfileLayer', 'setKeyLighting', 'addLayer']) {
   assert.equal(typeof inputKit.InputClient.prototype[method], 'function', `InputKit is missing ${method}`);
 }
-console.log('JavaScript syntax, JSON manifests, lockfile, and published InputKit dependency pass.');
+console.log('JavaScript syntax, JSON manifests, versions, changelog, lockfile, and published InputKit dependency pass.');

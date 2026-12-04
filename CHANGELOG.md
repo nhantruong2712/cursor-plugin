@@ -1,17 +1,23 @@
 # Changelog
 
-## 1.2.0
+All notable changes to this plugin. Versions follow [Semantic Versioning](https://semver.org/).
 
-- The device picker, layer prompt and status show the device's name instead of its serial number. If Input doesn't report a name, they show the model or device ID. Devices with the same label are numbered.
-- Updated Input Kit to 0.5.0, which adds device names and allows faster device updates over USB.
+## [1.2.0] - 2026-12-01
 
-## 1.1.0
+### Features
 
-- The bundled Cursor layer turns its backlight and underglow off instead of copying the lighting of the profile's last layer.
-- The Cursor action groups use Input's blue (#0D72FF).
-- Updated Input Kit to 0.4.0, which checks layer definitions before sending them.
+- **devices:** the device picker, layer prompt and status show the device's name instead of its serial number. If Input doesn't report a name, they show the model or device ID. Devices with the same label are numbered.
+- **deps:** updated Input Kit to 0.5.0, which adds device names and allows faster device updates over USB.
 
-## 1.0.0
+## [1.1.0] - 2026-11-24
+
+### Features
+
+- **layer:** the bundled Cursor layer turns its backlight and underglow off instead of copying the lighting of the profile's last layer.
+- **layer:** the Cursor action groups use Input's blue (#0D72FF).
+- **deps:** updated Input Kit to 0.4.0, which checks layer definitions before sending them.
+
+## [1.0.0] - 2026-11-13
 
 First public release on the Cursor Marketplace.
 
