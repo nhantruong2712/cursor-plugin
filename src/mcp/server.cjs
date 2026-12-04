@@ -1,8 +1,8 @@
 'use strict';
 const crypto = require('node:crypto');
 const readline = require('node:readline');
-const { ensureHelper, request } = require('../helper/client.cjs');
-const { VERSION } = require('../helper/version.cjs');
+const { ensureHelper, request } = require('../shared/helper-connection.cjs');
+const { VERSION } = require('../shared/version.cjs');
 
 const TOOLS = [
   { name: 'worklouder_status', description: 'Read the local Work Louder connection, assigned observed Cursor chats, and supported controls. Does not change the device.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },

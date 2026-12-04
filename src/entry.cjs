@@ -1,5 +1,5 @@
 'use strict';
-const { ensureHelper } = require('./helper/client.cjs');
+const { ensureHelper } = require('./shared/helper-connection.cjs');
 const { hook } = require('./hooks/handler.cjs');
 const { mcp, TOOLS } = require('./mcp/server.cjs');
 

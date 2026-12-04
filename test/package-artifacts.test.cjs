@@ -73,7 +73,7 @@ function isolatedRuntimeProbe(packageRoot) {
     const path = require('node:path');
     const { createRequire } = require('node:module');
     const root = process.argv[1];
-    const pluginRequire = createRequire(path.join(root, 'src/client/client.cjs'));
+    const pluginRequire = createRequire(path.join(root, 'src/input/client.cjs'));
     const inputKit = pluginRequire.resolve('@worklouder/input-kit');
     const inputKitRequire = createRequire(inputKit);
     let ws = null;

@@ -17,7 +17,7 @@ class Lighting {
         if (!target) return;
         const { deviceId, slots, selectedId, brightness } = target;
         const slot = slots[index];
-        const fields = { color: COLORS[slot?.state ?? (slot?.action ? 'idle' : 'off')], brightness: slot ? brightness : 0, effect: slot?.id && slot.id === selectedId ? 6 : 1, speed: 0.35 };
+        const fields = { color: COLORS[slot?.state ?? 'off'], brightness: slot ? brightness : 0, effect: slot?.id && slot.id === selectedId ? 6 : 1, speed: 0.35 };
         const key = `${deviceId}:${index}`; const signature = JSON.stringify(fields);
         const version = this.version;
         if (this.applied.get(key) === signature || (this.retryAt.get(key) ?? 0) > Date.now()) continue;

@@ -6,7 +6,7 @@ const path = require('node:path');
 
 test('runtime uses InputKit public methods and typed events', () => {
   const root = path.resolve(__dirname, '..');
-  const adapter = fs.readFileSync(path.join(root, 'src/client/client.cjs'), 'utf8');
+  const adapter = fs.readFileSync(path.join(root, 'src/input/client.cjs'), 'utf8');
   const files = ['src/domain/devices.cjs', 'src/domain/lighting.cjs', 'src/helper/controller.cjs'];
   const runtime = files.map((file) => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 
