@@ -57,15 +57,14 @@ class Sessions {
     return true;
   }
   select(id) { const s = this.items.get(id); if (s) { this.selectedId = id; if (s.state === 'complete') s.state = 'idle'; } }
-  slots(mode = 'recent', pinned = [], assignments = []) {
+  // The chats on Agent Keys 1-6: most recent first, by state (priority), or as pinned.
+  slots(mode = 'recent', pinned = []) {
     const all = [...this.items.values()].sort((a, b) => b.updated - a.updated || a.id.localeCompare(b.id));
     if (mode === 'priority') {
       const rank = { waiting: 0, error: 1, complete: 2, working: 3, idle: 4 };
       all.sort((a, b) => rank[a.state] - rank[b.state] || b.updated - a.updated);
     }
-    const slots = mode === 'pinned' ? pinned.map((id) => this.items.get(id) ?? null)
-      : mode === 'custom' ? assignments.map((value) => typeof value === 'string' ? this.items.get(value) ?? null : value?.command ? { action: value } : null)
-      : all;
+    const slots = mode === 'pinned' ? pinned.map((id) => this.items.get(id) ?? null) : all;
     return Array.from({ length: 6 }, (_, i) => slots[i] ?? null);
   }
 }

@@ -15,7 +15,6 @@ test('lifecycle state, unread acknowledgement, six slots and local pin policies'
   sessions.select('a'); assert.equal(sessions.items.get('a').state, 'idle');
   sessions.receive(event('b', 'stop', { status: 'error' })); assert.equal(sessions.slots('priority')[0].id, 'b');
   assert.equal(sessions.slots('pinned', ['a', 'missing'])[1], null); assert.equal(sessions.slots().length, 6);
-  assert.equal(sessions.slots('custom', [], [{ command: 'workbench.view.scm' }])[0].action.command, 'workbench.view.scm');
   sessions.receive(event('a', 'sessionEnd')); assert.equal(sessions.items.has('a'), false);
 });
 test('late events from a retired generation cannot overwrite a newer turn', () => {
