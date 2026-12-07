@@ -2,13 +2,14 @@ name: Release
 
 # When a version bump lands on main, tag it vX.Y.Z and publish a GitHub release with that
 # version's CHANGELOG.md section, the plugin ZIP and the importable layer files.
-# Versions that already have a release are skipped. If an earlier run pushed the tag but failed
-# to publish, re-running publishes from that tag.
+# Versions that already have a release are skipped. When the tag already exists (an earlier run
+# pushed it but failed to publish, or it was tagged by hand), the packages are built from that tag.
 on:
   push:
     branches: [main]
     paths:
       - package.json
+      - .github/workflows/release.yml
   workflow_dispatch:
 
 permissions:
@@ -47,6 +48,18 @@ jobs:
             echo "released=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Read from this commit's CHANGELOG.md before any older tag is checked out.
+      - name: Write the release notes
+        if: steps.version.outputs.released == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node scripts/changelog.cjs notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "The release notes for $VERSION are empty." >&2
+            exit 1
+          fi
+
       - name: Tag the release
         if: steps.version.outputs.released == 'false'
         env:
@@ -64,17 +77,10 @@ jobs:
           git tag -a "$TAG" -m "$TAG"
           git push origin "$TAG"
 
-      - name: Build the release notes and packages
+      # Uses the tag's own package script, so an older tag is packaged as it was released.
+      - name: Build the packages
         if: steps.version.outputs.released == 'false'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          node scripts/changelog.cjs notes "$VERSION" > "$RUNNER_TEMP/notes.md"
-          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
-            echo "The release notes for $VERSION are empty." >&2
-            exit 1
-          fi
-          npm run package
+        run: npm run package
 
       - name: Publish the release
         if: steps.version.outputs.released == 'false'
