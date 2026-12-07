@@ -16,10 +16,18 @@ const CONNECTION_ID = /^[0-9a-f-]{36}$/;
 function postRoutes(helper) {
   const { controller, store, leases } = helper;
 
-  // Records the first time setup is opened. Returns true only that first time.
+  // Records the first time setup is opened. Returns true only that first time, also when
+  // several windows ask at once: the claim is taken before the save is awaited.
+  let setupClaimed = false;
   async function firstSetupOpen() {
-    if (store.data.setupOpened === true) return false;
-    await store.update((data) => { data.setupOpened = true; });
+    if (setupClaimed || store.data.setupOpened === true) return false;
+    setupClaimed = true;
+    try {
+      await store.update((data) => { data.setupOpened = true; });
+    } catch (error) {
+      setupClaimed = false;
+      throw error;
+    }
     return true;
   }
 
