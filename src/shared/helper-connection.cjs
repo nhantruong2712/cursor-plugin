@@ -5,7 +5,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 const { stateDirectory, privateDirectory, readPrivateJson } = require('./private-files.cjs');
-const { alive } = require('./processes.cjs');
+const { lockState } = require('./lock-files.cjs');
 const { VERSION, compareVersions } = require('./version.cjs');
 
 const PLUGIN_ROOT = path.resolve(__dirname, '../..');
@@ -64,20 +64,6 @@ async function runningHelper(runtimeFile) {
   }
 }
 
-// True when a helper still holds the owner lock. A lock that can't be read counts as held,
-// so a starting helper is never raced.
-async function lockHeld(lockFile) {
-  let owner;
-  try {
-    owner = await readPrivateJson(lockFile);
-  } catch (error) {
-    owner = error.code === 'ENOENT' ? null : {};
-  }
-  if (!owner) return false;
-  if (!Number.isSafeInteger(owner.pid) || owner.pid <= 0) return true;
-  return alive(owner.pid);
-}
-
 function launchHelper(directory, onError) {
   const child = spawn(process.execPath, [HELPER_SCRIPT], {
     detached: true,
@@ -89,16 +75,28 @@ function launchHelper(directory, onError) {
   child.unref();
 }
 
-// Asks an older helper to stop so this version can replace it. Returns 'stopping' or 'busy'.
+// True when the running helper is this plugin's version or newer. A missing or unreadable
+// version counts as older, so the helper is asked to stop.
+function currentOrNewer(version) {
+  try {
+    return !!version && compareVersions(version, VERSION) >= 0;
+  } catch {
+    return false;
+  }
+}
+
+// Asks an older helper to stop so this version can replace it. Returns { outcome, error }:
+// 'stopping' when it agreed or already went away, 'busy' while it is pairing or writing a layer,
+// and 'retry' when it was slow or gave another answer; the next attempt asks again.
 async function retire(runtime) {
   try {
     const result = await request(runtime, '/upgrade', { version: VERSION }, 1000);
-    if (result.stopping !== true) throw new Error('Work Louder did not confirm its helper update');
-    return 'stopping';
+    if (result.stopping === true) return { outcome: 'stopping' };
+    return { outcome: 'retry', error: new Error('Work Louder did not confirm its helper update') };
   } catch (error) {
-    if (error.statusCode === 409) return 'busy';
-    if (DISCONNECTED.includes(error.code)) return 'stopping';
-    throw error;
+    if (error.statusCode === 409) return { outcome: 'busy' };
+    if (DISCONNECTED.includes(error.code)) return { outcome: 'stopping' };
+    return { outcome: 'retry', error };
   }
 }
 
@@ -111,7 +109,7 @@ async function ensureHelper(options = {}) {
   const lockFile = path.join(directory, 'owner.lock');
   const deadline = Date.now() + (options.timeout ?? 6000);
   const stopping = new Set();
-  let launched = false, launchError, busy = false;
+  let launched = false, launchError, busy = false, upgradeError;
 
   while (Date.now() < deadline) {
     if (launchError) throw new Error('Work Louder could not start its included helper');
@@ -119,21 +117,24 @@ async function ensureHelper(options = {}) {
     if (current) {
       const { runtime, health } = current;
       // Older Cursor windows may attach to a newer compatible helper, never downgrade it.
-      if (health.version && compareVersions(health.version, VERSION) >= 0) return runtime;
+      if (currentOrNewer(health.version)) return runtime;
       if (!stopping.has(runtime.pid)) {
         busy = !!health.busy;
         if (!busy) {
-          if (await retire(runtime) === 'busy') busy = true;
-          else stopping.add(runtime.pid);
+          const { outcome, error } = await retire(runtime);
+          upgradeError = error;
+          if (outcome === 'busy') busy = true;
+          else if (outcome === 'stopping') stopping.add(runtime.pid);
         }
       }
-    } else if (!launched && !await lockHeld(lockFile)) {
+    } else if (!launched && (await lockState(lockFile)).state !== 'held') {
       launchHelper(directory, (error) => { launchError = error; });
       launched = true;
     }
     await delay(50);
   }
   if (busy) throw new Error('Work Louder is finishing pairing or a layer write. The helper update will retry when it finishes.');
+  if (upgradeError) throw upgradeError;
   throw new Error('Work Louder helper did not start. Restart Cursor, then run /worklouder-setup.');
 }
 

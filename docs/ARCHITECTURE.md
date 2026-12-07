@@ -32,11 +32,11 @@ Hooks and MCP servers only report and ask. The helper keeps all state, talks to 
 
 Users don't need Node.js. `scripts/run-cursor` (macOS) and `scripts/run-cursor.cmd` (Windows) find the Cursor executable and run it with `ELECTRON_RUN_AS_NODE=1`, so Cursor's own runtime runs `src/entry.cjs hook <event>` or `src/entry.cjs mcp`. `WORKLOUDER_CURSOR_EXECUTABLE` overrides the search.
 
-`ensureHelper()` in `src/shared/helper-connection.cjs` reads `runtime.json` and checks `/health`. When no helper answers and no live process holds `owner.lock`, it starts `src/helper/server.cjs` detached, with the same runtime, and waits for it.
+`ensureHelper()` in `src/shared/helper-connection.cjs` reads `runtime.json` and checks `/health`. When no helper answers and no live process holds `owner.lock`, it starts `src/helper/server.cjs` detached, with the same runtime, and waits for it. A lock whose process exited is replaced. So is one that still can't be read after 5 s, which a helper left when it stopped while writing it (`src/shared/lock-files.cjs`).
 
 ### Helper upgrades
 
-Several Cursor windows can run different plugin versions after an update. A plugin never downgrades the helper: an older plugin uses a newer helper as it is. A newer plugin sends `/upgrade` to an older helper, which replies and stops, and then starts its own. While the helper is pairing or writing a layer it refuses with 409, and the newer plugin tries again on its next call.
+Several Cursor windows can run different plugin versions after an update. A plugin never downgrades the helper: an older plugin uses a newer helper as it is. A newer plugin sends `/upgrade` to an older helper, which replies and stops, and then starts its own. While the helper is pairing or writing a layer it refuses with 409, and the newer plugin tries again on its next call. A slow or unexpected reply is asked again until the call's deadline.
 
 ## Source layout
 
@@ -51,6 +51,7 @@ src/
     helper-connection.cjs   request() to the helper, and ensureHelper(): find, start or upgrade it
     private-files.cjs       the data folder, and files only this user can read
     processes.cjs           whether a process is still running
+    lock-files.cjs          whether owner.lock or recovery.lock is free, held or stale
     version.cjs             the plugin version (from plugin.json) and version comparison
 
   helper/
