@@ -93,9 +93,9 @@ src/
 3. `Controller.dispatch()` acts on it:
    - **Agent Key:** opens that key's chat through `cursor://anysphere.cursor-deeplink/agent?id=<id>` and selects it.
    - **Dial turn:** opens the next or previous chat on the keys.
-   - **Dial press:** opens the setup page.
+   - **`cursor.dial.press`:** opens the setup page. The bundled layer never sends it, because its dial press is Enter; only a key assigned this identifier in Input does.
 
-New Chat, Model Picker, Approve, Decline, Send and the microphone are ordinary keyboard actions in the bundled layer, sent by the device firmware. The helper never generates key presses.
+New Chat, Model Picker, Approve, Decline, Send, the dial press and the microphone are ordinary keyboard actions in the bundled layer, sent by the device firmware. The helper never generates key presses.
 
 ## Where state lives
 
