@@ -100,4 +100,13 @@ $('accept-layer').onclick = () => action(() => decide(true)); $('decline-layer')
 $('settings').onsubmit = (event) => { event.preventDefault(); void action(async () => {
   await api('/settings', { ...currentSettings, brightness: Number($('brightness').value), dimAfterSeconds: Number($('dim').value), offAfterSeconds: Number($('off').value), agentKeyMode: $('mode').value }); say('Changes saved.');
 }); };
+document.querySelectorAll('button.info').forEach((button) => {
+  const place = () => {
+    const icon = button.getBoundingClientRect(), panel = button.closest('.panel').getBoundingClientRect();
+    const right = panel.right - icon.left - 8, left = icon.right - panel.left - 8;
+    button.classList.toggle('flip', right < 276 && left > right);
+    button.style.setProperty('--tip-width', `${Math.max(left, right) - 16}px`);
+  };
+  button.addEventListener('pointerenter', place); button.addEventListener('focus', place);
+});
 refresh().catch((error) => say(error.message)); setInterval(() => { if (!busy) refresh().catch((error) => say(`${error.message}. Run /worklouder-setup in Cursor to reconnect.`)); }, 2000);

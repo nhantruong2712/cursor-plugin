@@ -176,6 +176,51 @@ label {
   text-transform: uppercase;
 }
 
+.field-head { position: relative; display: flex; align-items: center; gap: 8px; margin: 18px 0 7px; }
+.field-head:hover, .field-head:focus-within { z-index: 2; }
+.field-head label { margin: 0; }
+button.info {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(8, 8, 8, .45);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1;
+}
+button.info:hover:not(:disabled), button.info:focus-visible { transform: none; background: rgba(255, 255, 255, .55); }
+button.info::after {
+  content: attr(aria-label);
+  position: absolute;
+  left: -8px;
+  top: calc(100% + 8px);
+  width: max-content;
+  max-width: min(260px, var(--tip-width, 260px));
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #111;
+  color: #f7f7f3;
+  font: 400 12px/1.4 Arial, "Helvetica Neue", Helvetica, sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+}
+button.info.flip::after { left: auto; right: -8px; }
+button.info:hover::after, button.info:focus-visible::after { opacity: 1; }
+
 input, select, textarea {
   width: 100%;
   border: 1px solid var(--line);
@@ -188,7 +233,7 @@ input, select, textarea {
 select { min-height: 46px; }
 textarea { min-height: 96px; resize: vertical; }
 input[type="range"] { min-height: 28px; padding: 0; accent-color: var(--ink); }
-form button { margin-top: 24px; }
+form button[type="submit"] { margin-top: 24px; }
 
 #toasts {
   position: fixed;
