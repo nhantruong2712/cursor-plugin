@@ -33,7 +33,7 @@ button, input, select, textarea { font: inherit; }
   padding: 56px 0 42px;
 }
 
-.hero, #message, #error, .connection-panel, .offer-panel, .preferences-panel, footer {
+.hero, .connection-panel, .offer-panel, .preferences-panel, footer {
   grid-column: 1 / -1;
 }
 
@@ -190,11 +190,25 @@ textarea { min-height: 96px; resize: vertical; }
 input[type="range"] { min-height: 28px; padding: 0; accent-color: var(--ink); }
 form button { margin-top: 24px; }
 
+#toasts {
+  position: fixed;
+  z-index: 5;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, calc(100% - 32px));
+  pointer-events: none;
+}
+
 #message, #error {
   margin: 0;
-  border-radius: 999px;
-  padding: 11px 16px;
+  border-radius: 16px;
+  padding: 12px 16px;
   font-weight: 700;
+  pointer-events: auto;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
 }
 
 #message { background: var(--acid); color: var(--ink); }
@@ -257,7 +271,8 @@ footer strong { color: #d8d8d2; }
 
 @media (max-width: 720px) {
   .shell { grid-template-columns: 1fr; width: min(100% - 24px, 620px); padding-top: 30px; }
-  .hero, #message, #error, .connection-panel, .offer-panel, .preferences-panel, footer { grid-column: auto; }
+  .hero, .connection-panel, .offer-panel, .preferences-panel, footer { grid-column: auto; }
+  #toasts { right: 12px; bottom: 12px; }
   .hero { min-height: 300px; }
   h1 { margin-top: 42px; }
   .layer-panel, .keys-panel { min-height: 0; }

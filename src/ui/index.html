@@ -7,8 +7,7 @@
     <div class="brand-row"><span class="eyebrow">WORK LOUDER®</span><span id="helper-version" class="badge version-badge"></span></div>
     <h1>Work Louder<br>for Cursor</h1><p>Connect your device to the Cursor Agent Window.</p>
   </header>
-  <p id="message" role="status" aria-live="polite"></p>
-  <p id="error" role="status" hidden></p>
+  <div id="toasts"><p id="message" role="status"></p><p id="error" role="alert" hidden></p></div>
   <section class="panel connection-panel"><div class="section-heading"><h2>Connection</h2><span id="connection" class="badge status-badge">Connecting…</span></div>
     <p>Open Input and approve the connection request. If you don’t see one, select Pair with Input.</p><button id="pair">Pair with Input</button>
     <div id="device-row" hidden><label for="device">Device</label><select id="device"></select><button id="choose-device">Use this device</button></div>

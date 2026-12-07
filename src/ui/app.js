@@ -5,7 +5,12 @@ let token = location.hash.slice(1);
 if (token) { sessionStorage.setItem('worklouder-token', token); history.replaceState(null, '', '/'); }
 else token = sessionStorage.getItem('worklouder-token');
 let offer, currentSettings, initialized = false, busy = false, claiming = false, canAddLayer = false;
-const say = (text) => { $('message').textContent = text; };
+let messageTimer;
+const say = (text) => {
+  $('message').textContent = text;
+  clearTimeout(messageTimer);
+  if (text) messageTimer = setTimeout(() => { if ($('message').textContent === text) $('message').textContent = ''; }, 4000);
+};
 const connectionLabels = { connected: 'Connected', connecting: 'Connecting…', pairing: 'Waiting for approval…', unpaired: 'Needs pairing', disconnected: 'Disconnected' };
 const chatStatusLabels = { idle: 'Ready', working: 'Working', complete: 'Completed', waiting: 'Needs attention', error: 'Error' };
 async function api(route, body) {

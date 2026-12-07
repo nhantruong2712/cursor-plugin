@@ -3,6 +3,11 @@
 ## Unreleased
 
 - A device-info validation error no longer stays on screen once the device snapshot is already known.
+- Setup messages show as toasts at the bottom right. Status messages disappear after a few seconds; errors stay until the problem is resolved.
+
+## Unreleased
+
+- A device-info validation error no longer stays on screen once the device snapshot is already known.
 
 ## 1.2.0
 
