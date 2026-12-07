@@ -8,6 +8,7 @@ const { Gestures } = require('../domain/gestures.cjs');
 const { cursorLayer } = require('../resources/layers/platform.cjs');
 
 const DEFAULTS = { brightness: 0.8, dimAfterSeconds: 0, offAfterSeconds: 180, agentKeyMode: 'recent', pinnedChats: [] };
+const DEVICE_INFO_ERRORS = new Set(['Input returned invalid device information', 'Input sent an invalid deviceInfoChanged event']);
 function agentUrl(id) {
   if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error('This chat does not have a supported Cursor agent link.');
   return `cursor://anysphere.cursor-deeplink/agent?id=${encodeURIComponent(id)}`;
@@ -24,7 +25,11 @@ class Controller {
     this.openSetup = options.openSetup ?? (async () => {});
     this.sessions = new Sessions(); this.activity = Date.now();
     this.lastError = store.data.inputPermissionRevoked === true ? PERMISSION_REVOKED_MESSAGE : null; this.lastAction = null;
-    this.devices = new Devices(this.client, (error) => { if (error) this.fault(error); this.lighting?.reset(); });
+    this.devices = new Devices(this.client, (error) => {
+      if (error) this.fault(error);
+      else if (DEVICE_INFO_ERRORS.has(this.lastError)) this.lastError = null;
+      this.lighting?.reset();
+    });
     this.lighting = new Lighting(this.client, () => {
       const id = this.deviceId(); if (!id) return null;
       const settings = this.settings(), elapsed = (Date.now() - this.activity) / 1000;
@@ -52,7 +57,12 @@ class Controller {
       if (this.deviceId() && event?.deviceId === this.deviceId()) this.gestures.receive(event.identifier, event.action);
     });
   }
-  fault(error) { this.lastError = String(error?.message ?? 'Device operation failed'); }
+  fault(error) {
+    const message = String(error?.message ?? 'Device operation failed');
+    // A later bad device snapshot must not cover a connection that already has device info.
+    if (this.devices?.info.size > 0 && DEVICE_INFO_ERRORS.has(message)) return;
+    this.lastError = message;
+  }
   settings() { return { ...DEFAULTS, ...this.store.data.settings }; }
   slots() { const settings = this.settings(); return this.sessions.slots(settings.agentKeyMode, settings.pinnedChats); }
   deviceId() {

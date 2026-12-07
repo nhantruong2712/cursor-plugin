@@ -29,7 +29,7 @@ class Devices {
         const info = await this.client.getDeviceInfo(device.id);
         if (revision !== this.revision) return;
         if ((this.versions.get(device.id) ?? 0) === version) { this.info.set(device.id, info); this.changed(); }
-      } catch (error) { if (revision === this.revision) this.changed(error); }
+      } catch (error) { if (revision === this.revision && !this.info.has(device.id)) this.changed(error); }
     }
   }
   // Display only: names can change and are not unique. Use the serial number for identity.

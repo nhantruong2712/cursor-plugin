@@ -53,6 +53,21 @@ test('device labels use the device name, then its type, and number duplicates', 
   devices.update({ deviceId: 2, deviceInfo: { serialNumber: 'serial-2', deviceStatus: { name: 'Desk' } } });
   assert.deepEqual([1, 2].map((id) => devices.label(id)), ['Desk (1)', 'Desk (2)']);
 });
+test('a later device info failure keeps the last good snapshot', async () => {
+  let calls = 0; const errors = [];
+  const client = { getDeviceInfo: async () => { if (++calls > 1) throw new Error('Input returned invalid device information'); return { serialNumber: 'abc', deviceStatus: { name: 'Desk' } }; } };
+  const devices = new Devices(client, (error) => { if (error) errors.push(error.message); });
+  await devices.replace([{ id: 1, deviceType: 'codex_micro' }]);
+  await devices.replace([{ id: 1, deviceType: 'codex_micro' }]);
+  assert.equal(devices.info.get(1).deviceStatus.name, 'Desk');
+  assert.deepEqual(errors, []);
+});
+test('the first device info failure is still reported', async () => {
+  const errors = [];
+  const devices = new Devices({ getDeviceInfo: async () => { throw new Error('Input returned invalid device information'); } }, (error) => { if (error) errors.push(error.message); });
+  await devices.replace([{ id: 1, deviceType: 'codex_micro' }]);
+  assert.deepEqual(errors, ['Input returned invalid device information']);
+});
 test('new pushed device lists defeat older discovery replies', async () => {
   let resolve;
   const client = { getDevices: () => new Promise((done) => { resolve = done; }) };

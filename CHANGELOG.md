@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A device-info validation error no longer stays on screen once the device snapshot is already known.
+
 ## 1.2.0
 
 - The device picker, layer prompt and status show the device's name instead of its serial number. If Input doesn't report a name, they show the model or device ID. Devices with the same label are numbered.

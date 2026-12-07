@@ -37,6 +37,19 @@ async function controllerFixture(t, options = {}) {
   controller.devices.info.set(7, { serialNumber: 'device-serial', deviceStatus: { selectedProfileIndex: 2, selectedLayerIndex: 1 } });
   t.after(() => controller.stop()); return { store, client, controller, opened };
 }
+test('a bad device snapshot does not replace a connected device with a sticky error', async (t) => {
+  const { controller } = await controllerFixture(t);
+  controller.fault(new Error('Input returned invalid device information'));
+  assert.equal(controller.lastError, null);
+  controller.devices.info.clear();
+  controller.fault(new Error('Input returned invalid device information'));
+  assert.equal(controller.lastError, 'Input returned invalid device information');
+  controller.devices.info.set(7, { serialNumber: 'device-serial' });
+  controller.devices.changed();
+  assert.equal(controller.lastError, null);
+  controller.fault(new Error('Authorization denied'));
+  assert.equal(controller.lastError, 'Authorization denied');
+});
 test('a sole device is selected when a saved device is no longer available', async (t) => {
   const { store, controller } = await controllerFixture(t);
   await store.update((data) => { data.selectedSerial = 'missing-device'; });
