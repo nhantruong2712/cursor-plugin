@@ -4,9 +4,11 @@
 
 The plugin registers Cursor lifecycle hooks, two commands and one stdio MCP server. `scripts/run-cursor` (macOS) and `scripts/run-cursor.cmd` (Windows) start the Cursor executable with `ELECTRON_RUN_AS_NODE=1`, so users don't need Node installed. Each hook and MCP process starts or attaches to one shared local helper (`src/helper`). The helper owns the connection to Input, the observed chat state, the lighting and the device gestures.
 
-The helper connects to Input through [`@worklouder/input-kit`](https://www.npmjs.com/package/@worklouder/input-kit), using Input's public WebSocket API at `ws://127.0.0.1:19147/input`. InputKit handles the protocol, validation and timeouts. The plugin's adapter (`src/client`) handles credentials, reconnects and lifecycle. Agent Keys open chats through Cursor's native `cursor://anysphere.cursor-deeplink/agent?id=<UUID>` links. The keyboard controls are firmware-native Input actions; the helper never generates key presses.
+The helper connects to Input through [`@worklouder/input-kit`](https://www.npmjs.com/package/@worklouder/input-kit), using Input's public WebSocket API at `ws://127.0.0.1:19147/input`. InputKit handles the protocol, validation and timeouts. The plugin's adapter (`src/input/client.cjs`) handles credentials, reconnects and lifecycle. Agent Keys open chats through Cursor's native `cursor://anysphere.cursor-deeplink/agent?id=<UUID>` links. The keyboard controls are firmware-native Input actions; the helper never generates key presses.
 
 The bundled layer is in `src/resources/layers/cursor-default.json`. `docs/input-mappings.json` documents each control's mapping, and the tests check the layer against it.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the processes, the source layout, how a hook event and a key press flow through them, and where state is kept.
 
 ## Development
 
@@ -32,6 +34,16 @@ Environment variables for development:
 | `WORKLOUDER_STATE_DIR` | Use a different data directory. |
 | `WORKLOUDER_NO_OPEN=1` | Don't open the setup page or links in a browser. |
 | `WORKLOUDER_NO_AUTO_AUTHORIZE=1` | Skip the automatic first-time authorization request. |
+
+## Release
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/); the changelog is built from them.
+
+1. On a branch from an up-to-date `main`, run `npm run release -- <patch|minor|major|X.Y.Z>`. Add `--dry-run` first to preview the version and changelog without changing anything.
+2. The script sets the version in `package.json`, `package-lock.json` and `.cursor-plugin/plugin.json`, adds a section to [CHANGELOG.md](CHANGELOG.md) from the `feat`, `fix` and `perf` commits and breaking changes since the last `v*` tag, runs `npm run check` and `npm test`, and commits `chore(release): vX.Y.Z`. `build(deps)` commits are left out, so add a line for an InputKit update users will notice. Edit the changelog wording if needed and amend the commit.
+3. Do the [manual testing](#manual-testing) checks below, open a pull request and merge it. The [release workflow](.github/workflows/release.yml) then tags the merge `vX.Y.Z` and publishes a GitHub release with that version's changelog section, the plugin ZIP and both layer files. Versions that already have a release are skipped.
+
+The helper compares the `version` in `plugin.json` to decide whether a running helper needs replacing, so every change users should receive needs a release.
 
 ## Manual testing
 

@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
-const { Client, ENDPOINT } = require('../src/client/client.cjs');
+const { Client, ENDPOINT } = require('../src/input/client.cjs');
 const { inputServer, credentials } = require('./fixture.cjs');
 const { cursorLayer } = require('../src/resources/layers/platform.cjs');
 const saved = { applicationId: 'application', token: 'token' };

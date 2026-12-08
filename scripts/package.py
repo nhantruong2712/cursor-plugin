@@ -2,7 +2,7 @@
 """Build the native Cursor plugin ZIP."""
 import json
 from pathlib import Path
-from shutil import copyfile
+from subprocess import run
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
@@ -67,17 +67,15 @@ def build_plugin(output):
 
 build_plugin(plugin_output)
 
-layer_output = destination / f"cursor-default-layer-{package['version']}.json"
-copyfile(root / 'src/resources/layers/cursor-default.json', layer_output)
-print(layer_output)
-windows_layer_output = destination / f"cursor-default-layer-{package['version']}-windows.json"
-windows_layer = json.loads((root / 'src/resources/layers/cursor-default.json').read_text())
-windows_layer['os'] = [1]
-windows_layer['layer']['os'] = 1
-for action in windows_layer['actions']:
-    action['os'] = 1
-    for key_input in action['keyInputs']:
-        if key_input['keycode'] == 'KC_LGUI':
-            key_input['keycode'] = 'KC_LCTL'
-windows_layer_output.write_text(json.dumps(windows_layer, indent=2) + '\n')
-print(windows_layer_output)
+
+def platform_layer(platform):
+    """The bundled layer as the plugin installs it on this platform (src/resources/layers/platform.cjs)."""
+    script = "process.stdout.write(JSON.stringify(require(process.argv[1]).cursorLayer(process.argv[2]), null, 2) + '\\n')"
+    return run(['node', '-e', script, str(root / 'src/resources/layers/platform.cjs'), platform],
+               check=True, capture_output=True, text=True).stdout
+
+
+for suffix, platform in [('', 'darwin'), ('-windows', 'win32')]:
+    layer_output = destination / f"cursor-default-layer-{package['version']}{suffix}.json"
+    layer_output.write_text(platform_layer(platform))
+    print(layer_output)

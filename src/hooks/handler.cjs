@@ -1,6 +1,6 @@
 'use strict';
 const path = require('node:path');
-const { ensureHelper, request } = require('../helper/client.cjs');
+const { ensureHelper, request } = require('../shared/helper-connection.cjs');
 const { normalizeHook } = require('../domain/sessions.cjs');
 
 function hookEnvironment() {

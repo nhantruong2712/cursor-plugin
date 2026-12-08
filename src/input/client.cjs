@@ -152,21 +152,6 @@ class Client extends EventEmitter {
   setKeyLighting(options) { return this.ready().setKeyLighting(options); }
   addLayer(options) { return this.ready().addLayer(options); }
 
-  // Compatibility facade for the previous internal client API. New runtime code
-  // uses the typed methods above; no raw InputKit transport API is exposed.
-  request(method, params = {}) {
-    switch (method) {
-      case 'requestAuthorization': return this.input?.requestAuthorization() ?? Promise.reject(new Error('Input is not connected'));
-      case 'authenticate': return this.input?.authenticate(params).then(() => ({ authenticated: true })) ?? Promise.reject(new Error('Input is not connected'));
-      case 'getDevices': return this.getDevices();
-      case 'getDeviceInfo': return this.getDeviceInfo(params.deviceId);
-      case 'setActiveProfileLayer': return this.setActiveProfileLayer(params);
-      case 'setKeyLighting': return this.setKeyLighting(params);
-      case 'addLayer': return this.addLayer(params);
-      default: throw new Error(`Unsupported Input method: ${method}`);
-    }
-  }
-
   stop() {
     this.enabled = false;
     this.connecting = undefined;
@@ -180,4 +165,4 @@ class Client extends EventEmitter {
   }
 }
 
-module.exports = { Client, RpcError: InputApiError, ENDPOINT, PERMISSION_REVOKED_MESSAGE };
+module.exports = { Client, ENDPOINT, PERMISSION_REVOKED_MESSAGE };
